@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#7c3aed">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ausias Time">
+<meta name="description" content="Gestion du temps pour programmes d'église et grands rassemblements">
+<title>APÔTRE AUSIAS TIME GESTIONS</title>
+
+<!-- PWA Manifest inline via JS -->
+<style>
+/* =============================================
+   VARIABLES & RESET
+============================================= */
+:root {
+  --violet: #a855f7;
+  --violet-light: #d8b4fe;
+  --violet-dark: #7c3aed;
+  --green-lime: #bef264;
+  --green-lime-dark: #84cc16;
+  --sky: #bae6fd;
+  --sky-dark: #38bdf8;
+  --white: #ffffff;
+  --bg: #f5f0ff;
+  --card: rgba(255,255,255,0.88);
+  --text: #1e1b4b;
+  --text-soft: #6b7280;
+  --danger: #ef4444;
+  --warning: #f97316;
+  --success: #22c55e;
+  --border: rgba(168,85,247,0.18);
+  --shadow: 0 4px 24px rgba(124,58,237,0.10);
+  --radius: 16px;
+  --radius-sm: 8px;
+  --font: 'Segoe UI', system-ui, sans-serif;
+  --transition: 0.25s ease;
+}
+[data-theme="dark"] {
+  --bg: #0f0720;
+  --card: rgba(20,10,50,0.90);
+  --text: #ede9fe;
+  --text-soft: #a78bfa;
+  --border: rgba(168,85,247,0.28);
+  --shadow: 0 4px 32px rgba(124,58,237,0.22);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition:background var(--transition),color var(--transition);
+}
+button{cursor:pointer;font-family:var(--font);border:none;outline:none}
+input,select,textarea{font-family:var(--font);outline:none}
+a{text-decoration:none;color:inherit}
+
+/* =============================================
+   CLOUDS BACKGROUND
+============================================= */
+#clouds-bg{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;overflow:hidden;opacity:0.35;
+}
+.cloud{
+  position:absolute;
+  background:white;
+  border-radius:50px;
+  opacity:0.7;
+  animation:float linear infinite;
+}
+.cloud::before,.cloud::after{
+  content:'';position:absolute;background:white;border-radius:50%;
+}
+.cloud-1{width:200px;height:60px;top:8%;animation-duration:40s;animation-delay:-5s}
+.cloud-1::before{width:100px;height:80px;top:-40px;left:30px}
+.cloud-1::after{width:70px;height:70px;top:-30px;left:90px}
+.cloud-2{width:150px;height:45px;top:20%;animation-duration:55s;animation-delay:-20s}
+.cloud-2::before{width:80px;height:60px;top:-30px;left:20px}
+.cloud-2::after{width:55px;height:55px;top:-22px;left:70px}
+.cloud-3{width:250px;height:70px;top:50%;animation-duration:65s;animation-delay:-35s}
+.cloud-3::before{width:120px;height:90px;top:-45px;left:40px}
+.cloud-3::after{width:80px;height:80px;top:-35px;left:110px}
+@keyframes float{from{transform:translateX(-350px)}to{transform:translateX(calc(100vw + 350px))}}
+
+/* =============================================
+   LAYOUT
+============================================= */
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+#header{
+  background:linear-gradient(135deg,var(--violet-dark),var(--violet),var(--sky-dark));
+  padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 16px rgba(124,58,237,0.22);
+  position:sticky;top:0;z-index:100;
+}
+#header-left{display:flex;align-items:center;gap:10px}
+#header h1{
+  font-size:clamp(0.75rem,3vw,1rem);
+  font-weight:800;
+  color:white;
+  letter-spacing:0.02em;
+  line-height:1.2;
+  text-shadow:0 1px 4px rgba(0,0,0,0.2);
+}
+#header-sub{font-size:0.65rem;color:var(--violet-light);font-weight:500}
+.header-icon{font-size:1.6rem}
+#header-actions{display:flex;gap:8px;align-items:center}
+.btn-icon{
+  background:rgba(255,255,255,0.18);
+  border:none;
+  border-radius:50%;
+  width:38px;height:38px;
+  display:flex;align-items:center;justify-content:center;
+  color:white;font-size:1.1rem;
+  transition:background var(--transition);
+}
+.btn-icon:hover{background:rgba(255,255,255,0.32)}
+
+/* NAV */
+#nav{
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+  display:flex;overflow-x:auto;
+  scrollbar-width:none;
+  position:sticky;top:64px;z-index:99;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+#nav::-webkit-scrollbar{display:none}
+.nav-item{
+  flex-shrink:0;
+  padding:10px 14px;
+  font-size:0.75rem;
+  font-weight:600;
+  color:var(--text-soft);
+  border-bottom:3px solid transparent;
+  transition:all var(--transition);
+  white-space:nowrap;
+  display:flex;align-items:center;gap:5px;
+}
+.nav-item.active{color:var(--violet-dark);border-bottom-color:var(--violet-dark)}
+.nav-item:hover{color:var(--violet)}
+
+/* PAGES */
+.page{display:none;padding:16px;flex:1;animation:fadeIn 0.3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* =============================================
+   CARDS & COMPONENTS
+============================================= */
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  padding:16px;
+  margin-bottom:14px;
+  backdrop-filter:blur(8px);
+}
+.card-title{
+  font-size:0.85rem;font-weight:700;
+  color:var(--violet-dark);
+  margin-bottom:12px;
+  display:flex;align-items:center;gap:6px;
+}
+.section-title{
+  font-size:1rem;font-weight:800;
+  color:var(--text);
+  margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* FORM */
+.form-group{margin-bottom:12px}
+.form-label{font-size:0.75rem;font-weight:600;color:var(--text-soft);margin-bottom:4px;display:block}
+.form-control{
+  width:100%;
+  padding:10px 12px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  background:var(--card);
+  color:var(--text);
+  font-size:0.85rem;
+  transition:border-color var(--transition);
+}
+.form-control:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(168,85,247,0.12)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* BUTTONS */
+.btn{
+  padding:10px 18px;
+  border-radius:var(--radius-sm);
+  font-size:0.82rem;
+  font-weight:700;
+  transition:all var(--transition);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-primary{background:linear-gradient(135deg,var(--violet-dark),var(--violet));color:white;box-shadow:0 2px 8px rgba(124,58,237,0.28)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(124,58,237,0.36)}
+.btn-success{background:linear-gradient(135deg,#16a34a,var(--success));color:white}
+.btn-warning{background:linear-gradient(135deg,#d97706,var(--warning));color:white}
+.btn-danger{background:linear-gradient(135deg,#dc2626,var(--danger));color:white}
+.btn-outline{background:transparent;border:1.5px solid var(--violet);color:var(--violet)}
+.btn-sm{padding:6px 12px;font-size:0.75rem}
+.btn-full{width:100%;justify-content:center}
+.btn-lime{background:linear-gradient(135deg,var(--green-lime-dark),var(--green-lime));color:#1a2e00}
+
+/* BADGES */
+.badge{
+  padding:3px 8px;border-radius:20px;font-size:0.65rem;font-weight:700;
+  display:inline-flex;align-items:center;gap:3px;
+}
+.badge-violet{background:var(--violet-light);color:var(--violet-dark)}
+.badge-green{background:#dcfce7;color:#15803d}
+.badge-red{background:#fee2e2;color:#dc2626}
+.badge-orange{background:#ffedd5;color:#c2410c}
+.badge-sky{background:#e0f2fe;color:#0369a1}
+
+/* TIMER */
+.timer-display{
+  font-size:2.5rem;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:0.05em;
+  text-align:center;
+  padding:12px 0;
+  transition:color 0.3s;
+}
+.timer-green{color:var(--success)}
+.timer-orange{color:var(--warning)}
+.timer-red{color:var(--danger);animation:blink 0.7s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+.timer-bar{height:8px;border-radius:4px;background:#e9d5ff;overflow:hidden;margin:6px 0}
+.timer-bar-fill{height:100%;border-radius:4px;transition:width 0.5s,background 0.3s}
+
+/* PROGRESS */
+.progress{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin:4px 0}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--violet),var(--sky-dark));transition:width 0.3s}
+
+/* LIST ITEMS */
+.list-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  margin-bottom:8px;
+  background:var(--card);
+  transition:box-shadow var(--transition);
+}
+.list-item:hover{box-shadow:var(--shadow)}
+.list-item-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.list-item-title{font-size:0.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item-sub{font-size:0.7rem;color:var(--text-soft)}
+.list-actions{display:flex;gap:5px;flex-shrink:0}
+
+/* MODAL */
+.modal-overlay{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.5);
+  z-index:500;
+  align-items:flex-end;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--bg);
+  border-radius:var(--radius) var(--radius) 0 0;
+  padding:20px;
+  width:100%;
+  max-height:90vh;
+  overflow-y:auto;
+  animation:slideUp 0.3s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  background:var(--text);color:var(--bg);
+  padding:10px 20px;border-radius:24px;font-size:0.82rem;font-weight:600;
+  z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;
+  white-space:nowrap;
+}
+#toast.show{opacity:1}
+
+/* INSTALL BANNER */
+#install-banner{
+  position:fixed;bottom:0;left:0;right:0;
+  background:linear-gradient(135deg,var(--violet-dark),var(--violet));
+  color:white;
+  padding:14px 16px;
+  z-index:600;
+  display:none;
+  box-shadow:0 -4px 20px rgba(124,58,237,0.3);
+}
+#install-banner.show{display:flex;align-items:center;gap:12px}
+#install-banner p{flex:1;font-size:0.8rem;font-weight:600}
+
+/* STATS CARDS */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px;
+  text-align:center;
+  box-shadow:var(--shadow);
+}
+.stat-value{font-size:1.6rem;font-weight:800;color:var(--violet-dark)}
+.stat-label{font-size:0.68rem;color:var(--text-soft);font-weight:600;margin-top:2px}
+
+/* TIMELINE */
+.timeline{padding-left:20px;border-left:2px solid var(--violet-light);margin:10px 0}
+.timeline-item{
+  position:relative;padding-left:16px;padding-bottom:14px;
+}
+.timeline-item::before{
+  content:'';
+  position:absolute;left:-6px;top:5px;
+  width:10px;height:10px;border-radius:50%;
+  background:var(--violet);
+  border:2px solid white;
+}
+.timeline-item.done::before{background:var(--success)}
+.timeline-item.active-now::before{background:var(--warning);box-shadow:0 0 0 4px rgba(249,115,22,0.2)}
+.timeline-time{font-size:0.68rem;font-weight:700;color:var(--text-soft)}
+.timeline-name{font-size:0.82rem;font-weight:600}
+.timeline-resp{font-size:0.7rem;color:var(--text-soft)}
+
+/* CURRENT ACTIVITY CARD */
+.current-card{
+  background:linear-gradient(135deg,var(--violet-dark),var(--violet),#60a5fa);
+  color:white;
+  border-radius:var(--radius);
+  padding:20px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+}
+.current-card::after{
+  content:'';
+  position:absolute;top:-30px;right:-30px;
+  width:120px;height:120px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.08);
+}
+.current-label{font-size:0.68rem;font-weight:700;opacity:0.8;text-transform:uppercase;letter-spacing:0.05em}
+.current-name{font-size:1.1rem;font-weight:800;margin:4px 0}
+.current-resp{font-size:0.78rem;opacity:0.85}
+
+/* RESPONSIVE */
+@media(max-width:380px){
+  .form-row{grid-template-columns:1fr}
+  .form-row-3{grid-template-columns:1fr 1fr}
+}
+@media(min-width:768px){
+  #app{max-width:900px;margin:0 auto}
+  .page{padding:24px}
+  .stat-grid{grid-template-columns:repeat(4,1fr)}
+}
+
+/* PERSONNEL COLORS */
+.role-badge{
+  padding:2px 8px;border-radius:12px;font-size:0.65rem;font-weight:700;
+  background:var(--violet-light);color:var(--violet-dark);
+}
+
+/* SELECT CUSTOM */
+select.form-control{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23a855f7' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--violet-light);border-radius:2px}
+
+/* EVAL STARS */
+.stars{display:flex;gap:4px;margin-top:4px}
+.star{font-size:1.2rem;cursor:pointer;color:#d1d5db;transition:color 0.15s}
+.star.active{color:#f59e0b}
+
+/* REPORT BOX */
+.report-box{
+  background:linear-gradient(135deg,#f5f3ff,#e0f2fe);
+  border-radius:var(--radius);
+  padding:16px;
+  border:1px solid var(--violet-light);
+  white-space:pre-wrap;
+  font-size:0.78rem;
+  color:var(--text);
+  line-height:1.7;
+  font-family:monospace;
+}
+[data-theme="dark"] .report-box{background:linear-gradient(135deg,#1e1040,#0c1a30)}
+
+/* DAYS TABS */
+.day-tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;scrollbar-width:none}
+.day-tabs::-webkit-scrollbar{display:none}
+.day-tab{
+  flex-shrink:0;padding:7px 14px;border-radius:20px;
+  font-size:0.75rem;font-weight:700;
+  background:var(--card);border:1.5px solid var(--border);color:var(--text-soft);
+  transition:all var(--transition);
+}
+.day-tab.active{background:var(--violet-dark);color:white;border-color:var(--violet-dark)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:32px 16px;color:var(--text-soft)}
+.empty-icon{font-size:2.5rem;margin-bottom:8px}
+.empty-text{font-size:0.82rem}
+
+/* FAB */
+#fab{
+  position:fixed;bottom:24px;right:20px;
+  width:54px;height:54px;border-radius:50%;
+  background:linear-gradient(135deg,var(--violet-dark),var(--violet));
+  color:white;font-size:1.5rem;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(124,58,237,0.4);
+  z-index:200;
+  transition:transform var(--transition);
+}
+#fab:hover{transform:scale(1.08)}
+
+/* ONLINE/OFFLINE */
+#offline-bar{
+  background:#ef4444;color:white;text-align:center;
+  font-size:0.72rem;font-weight:700;padding:4px;
+  display:none;
+}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- CLOUDS -->
+<div id="clouds-bg" aria-hidden="true">
+  <div class="cloud cloud-1" style="left:-350px"></div>
+  <div class="cloud cloud-2" style="left:-250px;top:30%"></div>
+  <div class="cloud cloud-3" style="left:-400px;top:60%"></div>
+</div>
+
+<!-- OFFLINE BAR -->
+<div id="offline-bar">⚡ Mode hors ligne actif</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <span style="font-size:1.5rem">📲</span>
+  <p>Installer <strong>Ausias Time</strong> sur votre appareil pour une utilisation optimale hors ligne</p>
+  <button class="btn btn-lime btn-sm" id="btn-install">Installer</button>
+  <button class="btn-icon" id="btn-close-install" style="background:rgba(255,255,255,0.2)">✕</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- HEADER -->
+  <header id="header">
+    <div id="header-left">
+      <span class="header-icon">✝️</span>
+      <div>
+        <h1>APÔTRE AUSIAS TIME GESTIONS</h1>
+        <div id="header-sub">Gestion événements & temps</div>
+      </div>
+    </div>
+    <div id="header-actions">
+      <button class="btn-icon" id="btn-theme" title="Mode nuit/jour">🌙</button>
+      <button class="btn-icon" id="btn-menu" title="Menu">☰</button>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="nav-item active" data-page="dashboard">🏠 Accueil</div>
+    <div class="nav-item" data-page="events">📅 Événements</div>
+    <div class="nav-item" data-page="programme">📋 Programme</div>
+    <div class="nav-item" data-page="timer">⏱️ Chrono</div>
+    <div class="nav-item" data-page="personnel">👥 Personnel</div>
+    <div class="nav-item" data-page="reports">📊 Rapports</div>
+    <div class="nav-item" data-page="stats">📈 Stats</div>
+    <div class="nav-item" data-page="settings">⚙️ Paramètres</div>
+  </nav>
+
+  <!-- =============================================
+       PAGE: DASHBOARD
+  ============================================= -->
+  <section class="page active" id="page-dashboard">
+    <div id="current-activity-section">
+      <div class="current-card" id="current-card">
+        <div class="current-label">Activité en cours</div>
+        <div class="current-name" id="current-name">Aucune activité démarrée</div>
+        <div class="current-resp" id="current-resp">Sélectionnez un événement pour commencer</div>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+          <span class="badge" style="background:rgba(255,255,255,0.2);color:white" id="current-time-badge">--:--</span>
+          <span class="badge" style="background:rgba(255,255,255,0.2);color:white" id="current-next-badge">Suivant: —</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="dash-events">0</div>
+        <div class="stat-label">📅 Événements</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="dash-activities">0</div>
+        <div class="stat-label">📋 Activités totales</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="dash-personnel">0</div>
+        <div class="stat-label">👥 Personnel</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="dash-done">0</div>
+        <div class="stat-label">✅ Réalisées</div>
+      </div>
+    </div>
+
+    <div class="card" id="today-event-card">
+      <div class="card-title">🗓️ Événement actif</div>
+      <div id="today-event-info">
+        <div class="empty"><div class="empty-icon">📭</div><div class="empty-text">Aucun événement actif.<br>Créez un événement dans «&nbsp;Événements&nbsp;»</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⏰ Chronologie du jour</div>
+      <div id="timeline-container">
+        <div class="empty"><div class="empty-icon">📆</div><div class="empty-text">Aucun programme pour aujourd'hui</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       PAGE: EVENTS
+  ============================================= -->
+  <section class="page" id="page-events">
+    <div class="section-title">📅 Gestion des Événements</div>
+    <button class="btn btn-primary btn-full" id="btn-new-event" style="margin-bottom:14px">
+      ＋ Nouvel événement
+    </button>
+    <div id="events-list">
+      <div class="empty"><div class="empty-icon">📅</div><div class="empty-text">Aucun événement créé</div></div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       PAGE: PROGRAMME
+  ============================================= -->
+  <section class="page" id="page-programme">
+    <div class="section-title">📋 Programme</div>
+    <div id="programme-event-selector" style="margin-bottom:12px">
+      <select class="form-control" id="sel-event-prog">
+        <option value="">-- Sélectionner un événement --</option>
+      </select>
+    </div>
+    <div class="day-tabs" id="day-tabs"></div>
+    <div id="programme-content">
+      <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Sélectionnez un événement pour voir son programme</div></div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       PAGE: TIMER
+  ============================================= -->
+  <section class="page" id="page-timer">
+    <div class="section-title">⏱️ Gestion du Temps</div>
+
+    <div class="card" style="background:linear-gradient(135deg,#f5f0ff,#e0f2fe)">
+      <div class="card-title">Activité sélectionnée</div>
+      <select class="form-control" id="timer-activity-select" style="margin-bottom:10px">
+        <option value="">-- Choisir une activité --</option>
+      </select>
+      <div id="timer-activity-info" style="font-size:0.78rem;color:var(--text-soft)"></div>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <div class="timer-display timer-green" id="main-timer">00:00:00</div>
+      <div class="timer-bar"><div class="timer-bar-fill" id="timer-bar-fill" style="width:100%;background:var(--success)"></div></div>
+      <div style="font-size:0.75rem;color:var(--text-soft);margin-bottom:12px">
+        <span id="timer-label-elapsed">Écoulé: 0s</span> &nbsp;|&nbsp;
+        <span id="timer-label-remaining">Restant: —</span>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-success" id="btn-timer-start">▶ Démarrer</button>
+        <button class="btn btn-warning" id="btn-timer-pause" disabled>⏸ Pause</button>
+        <button class="btn btn-primary" id="btn-timer-resume" disabled>↺ Reprendre</button>
+        <button class="btn btn-danger" id="btn-timer-stop" disabled>■ Arrêter</button>
+        <button class="btn btn-outline" id="btn-timer-reset">↺ Réinit.</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">👁️ Vue Maître de Séance</div>
+      <div id="master-view-content">
+        <div class="empty"><div class="empty-icon">🎙️</div><div class="empty-text">Sélectionnez un événement pour voir la chronologie complète</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       PAGE: PERSONNEL
+  ============================================= -->
+  <section class="page" id="page-personnel">
+    <div class="section-title">👥 Gestion du Personnel</div>
+    <button class="btn btn-primary btn-full" id="btn-new-personnel" style="margin-bottom:14px">
+      ＋ Ajouter un membre
+    </button>
+    <div style="margin-bottom:12px">
+      <select class="form-control" id="sel-role-filter">
+        <option value="">Tous les rôles</option>
+        <option>Maître de séance</option>
+        <option>Sentinelle</option>
+        <option>Accueil</option>
+        <option>Sécurité</option>
+        <option>Placement des sièges</option>
+        <option>Sonorisation</option>
+        <option>Caméras</option>
+        <option>Éclairage</option>
+        <option>Logistique</option>
+        <option>Protocole</option>
+        <option>Interprète</option>
+        <option>Chorale</option>
+        <option>Intercesseur</option>
+      </select>
+    </div>
+    <div id="personnel-list">
+      <div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Aucun membre enregistré</div></div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       PAGE: REPORTS
+  ============================================= -->
+  <section class="page" id="page-reports">
+    <div class="section-title">📊 Rapports</div>
+
+    <div class="card">
+      <div class="card-title">📤 Rapport WhatsApp</div>
+      <div class="form-group">
+        <label class="form-label">Numéro WhatsApp 1</label>
+        <input class="form-control" type="tel" id="wa1" placeholder="+33 6 00 00 00 00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Numéro WhatsApp 2</label>
+        <input class="form-control" type="tel" id="wa2" placeholder="+33 6 00 00 00 00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Numéro WhatsApp 3</label>
+        <input class="form-control" type="tel" id="wa3" placeholder="+33 6 00 00 00 00">
+      </div>
+      <button class="btn btn-success btn-full" id="btn-save-wa" style="margin-bottom:8px">💾 Enregistrer numéros</button>
+      <button class="btn btn-lime btn-full" id="btn-send-wa">📱 Envoyer le rapport WhatsApp</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Rapport de fin de journée</div>
+      <select class="form-control" id="sel-report-event" style="margin-bottom:10px">
+        <option value="">-- Sélectionner un événement --</option>
+      </select>
+      <button class="btn btn-primary btn-full" id="btn-gen-report" style="margin-bottom:10px">
+        ⚡ Générer le rapport
+      </button>
+      <div id="report-output"></div>
+      <div id="report-actions" style="display:none;gap:8px;margin-top:10px">
+        <button class="btn btn-outline" id="btn-print-report">🖨️ Imprimer</button>
+        <button class="btn btn-success" id="btn-copy-report">📋 Copier</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       PAGE: STATS
+  ============================================= -->
+  <section class="page" id="page-stats">
+    <div class="section-title">📈 Statistiques</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-value" id="s-events">0</div><div class="stat-label">Événements total</div></div>
+      <div class="stat-card"><div class="stat-value" id="s-days">0</div><div class="stat-label">Jours programmés</div></div>
+      <div class="stat-card"><div class="stat-value" id="s-done">0</div><div class="stat-label">Activités réalisées</div></div>
+      <div class="stat-card"><div class="stat-value" id="s-cancelled">0</div><div class="stat-label">Annulées</div></div>
+      <div class="stat-card"><div class="stat-value" id="s-overtime">0</div><div class="stat-label">Dépassements</div></div>
+      <div class="stat-card"><div class="stat-value" id="s-personnel">0</div><div class="stat-label">Personnel total</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⏱️ Temps total utilisé</div>
+      <div id="stats-time-used" style="font-size:1.5rem;font-weight:800;color:var(--violet-dark)">0h 0min</div>
+      <div id="stats-time-exceeded" style="font-size:0.82rem;color:var(--danger);margin-top:4px"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Activités par événement</div>
+      <div id="stats-by-event"></div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       PAGE: SETTINGS
+  ============================================= -->
+  <section class="page" id="page-settings">
+    <div class="section-title">⚙️ Paramètres</div>
+
+    <div class="card">
+      <div class="card-title">🎨 Apparence</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <span style="font-size:0.85rem;font-weight:600">Mode nuit</span>
+        <button class="btn btn-outline btn-sm" id="btn-toggle-theme-settings">🌙 Activer</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔔 Alertes chronomètre</div>
+      <div class="form-group">
+        <label class="form-label">Alerte orange à (secondes avant la fin)</label>
+        <input class="form-control" type="number" id="alert-orange" value="60" min="10" max="600">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Alerte rouge à (secondes avant la fin)</label>
+        <input class="form-control" type="number" id="alert-red" value="30" min="5" max="300">
+      </div>
+      <button class="btn btn-primary btn-sm" id="btn-save-settings">💾 Sauvegarder</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💾 Données</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" id="btn-export-data">📤 Exporter</button>
+        <button class="btn btn-outline btn-sm" id="btn-import-data">📥 Importer</button>
+        <button class="btn btn-danger btn-sm" id="btn-clear-data">🗑️ Tout effacer</button>
+      </div>
+      <input type="file" id="import-file" accept=".json" style="display:none">
+    </div>
+
+    <div class="card">
+      <div class="card-title">ℹ️ À propos</div>
+      <div style="font-size:0.8rem;color:var(--text-soft);line-height:1.7">
+        <strong>APÔTRE AUSIAS TIME GESTIONS</strong><br>
+        Version 1.0.0 — PWA<br>
+        Gestion calendrier & temps pour programmes d'église<br>
+        Fonctionne 100% hors ligne · IndexedDB · Aucune dépendance
+      </div>
+    </div>
+  </section>
+</div><!-- #app -->
+
+<!-- =============================================
+     MODALS
+============================================= -->
+
+<!-- MODAL: New/Edit Event -->
+<div class="modal-overlay" id="modal-event">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">
+      <span id="modal-event-title">Nouvel événement</span>
+      <button class="btn-icon" style="background:transparent;color:var(--text-soft);font-size:1.1rem" onclick="closeModal('modal-event')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nom de l'événement *</label>
+      <input class="form-control" id="ev-name" placeholder="Ex: Croisade d'évangélisation 2025">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date de début *</label>
+        <input class="form-control" type="date" id="ev-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Heure</label>
+        <input class="form-control" type="time" id="ev-time" value="08:00">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Lieu</label>
+        <input class="form-control" id="ev-place" placeholder="Temple, Salle, Stade…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nombre de jours</label>
+        <select class="form-control" id="ev-days">
+          <option value="1">1 jour</option>
+          <option value="2">2 jours</option>
+          <option value="3">3 jours</option>
+          <option value="7">7 jours</option>
+          <option value="custom">Personnalisé</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" id="ev-days-custom-group" style="display:none">
+      <label class="form-label">Nombre exact de jours</label>
+      <input class="form-control" type="number" id="ev-days-custom" min="1" max="365" value="4">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description / Notes</label>
+      <textarea class="form-control" id="ev-notes" rows="2" placeholder="Informations supplémentaires…"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-primary" id="btn-save-event" style="flex:1">💾 Enregistrer</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-event')" style="flex:1">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add/Edit Activity -->
+<div class="modal-overlay" id="modal-activity">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">
+      <span id="modal-activity-title">Nouvelle rubrique</span>
+      <button class="btn-icon" style="background:transparent;color:var(--text-soft)" onclick="closeModal('modal-activity')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nom de l'activité *</label>
+      <select class="form-control" id="act-name-sel">
+        <option value="">-- Choisir ou saisir --</option>
+        <option>Prière d'ouverture</option>
+        <option>Mot de bienvenue</option>
+        <option>Annonce</option>
+        <option>Groupe musical</option>
+        <option>Adoration</option>
+        <option>Louange</option>
+        <option>Témoignage</option>
+        <option>Chorale</option>
+        <option>Intercession</option>
+        <option>Offrande</option>
+        <option>Invité spécial</option>
+        <option>Orateur principal</option>
+        <option>Prédication</option>
+        <option>Délivrance</option>
+        <option>Clôture</option>
+        <option>Prière finale</option>
+        <option value="custom">Autre (personnalisé)</option>
+      </select>
+    </div>
+    <div class="form-group" id="act-name-custom-group" style="display:none">
+      <label class="form-label">Nom personnalisé</label>
+      <input class="form-control" id="act-name-custom" placeholder="Nom de l'activité">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Responsable</label>
+        <input class="form-control" id="act-resp" placeholder="Nom du responsable">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Assistant</label>
+        <input class="form-control" id="act-assist" placeholder="Nom de l'assistant">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Heure de début</label>
+        <input class="form-control" type="time" id="act-time" value="09:00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Durée (minutes)</label>
+        <input class="form-control" type="number" id="act-duration" min="1" max="480" value="30" placeholder="30">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observations</label>
+      <textarea class="form-control" id="act-obs" rows="2" placeholder="Notes, remarques…"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-primary" id="btn-save-activity" style="flex:1">💾 Enregistrer</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-activity')" style="flex:1">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Personnel -->
+<div class="modal-overlay" id="modal-personnel">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">
+      <span id="modal-personnel-title">Nouveau membre</span>
+      <button class="btn-icon" style="background:transparent;color:var(--text-soft)" onclick="closeModal('modal-personnel')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nom complet *</label>
+      <input class="form-control" id="per-name" placeholder="Prénom Nom">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Téléphone</label>
+        <input class="form-control" type="tel" id="per-phone" placeholder="+33 6…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Poste / Rôle *</label>
+        <select class="form-control" id="per-role">
+          <option>Maître de séance</option>
+          <option>Sentinelle</option>
+          <option>Accueil</option>
+          <option>Sécurité</option>
+          <option>Placement des sièges</option>
+          <option>Sonorisation</option>
+          <option>Caméras</option>
+          <option>Éclairage</option>
+          <option>Logistique</option>
+          <option>Protocole</option>
+          <option>Interprète</option>
+          <option>Chorale</option>
+          <option>Intercesseur</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Remarques</label>
+      <textarea class="form-control" id="per-notes" rows="2" placeholder="Informations complémentaires…"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-primary" id="btn-save-personnel" style="flex:1">💾 Enregistrer</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-personnel')" style="flex:1">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Rapport individuel -->
+<div class="modal-overlay" id="modal-rapport">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">
+      <span>Rapport individuel</span>
+      <button class="btn-icon" style="background:transparent;color:var(--text-soft)" onclick="closeModal('modal-rapport')">✕</button>
+    </div>
+    <div id="rapport-person-name" style="font-weight:700;font-size:0.9rem;margin-bottom:12px;color:var(--violet-dark)"></div>
+    <div class="form-group">
+      <label class="form-label">A-t-il exécuté sa tâche ?</label>
+      <select class="form-control" id="rap-executed">
+        <option value="oui">✅ Oui</option>
+        <option value="non">❌ Non</option>
+        <option value="partiel">⚠️ Partiellement</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Respect du temps</label>
+      <select class="form-control" id="rap-time">
+        <option value="respecte">✅ Respecté</option>
+        <option value="depasse">🔴 Dépassé</option>
+        <option value="avance">⚡ En avance</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Durée dépassée (minutes, si applicable)</label>
+      <input class="form-control" type="number" id="rap-overtime" min="0" value="0">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observations</label>
+      <textarea class="form-control" id="rap-obs" rows="2" placeholder="Commentaires…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Corrections à apporter</label>
+      <textarea class="form-control" id="rap-corrections" rows="2" placeholder="Pour la prochaine fois…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Évaluation</label>
+      <div class="stars" id="rap-stars">
+        <span class="star" data-val="1">★</span>
+        <span class="star" data-val="2">★</span>
+        <span class="star" data-val="3">★</span>
+        <span class="star" data-val="4">★</span>
+        <span class="star" data-val="5">★</span>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" id="btn-save-rapport">💾 Enregistrer le rapport</button>
+  </div>
+</div>
+
+<script>
+// =============================================
+// APÔTRE AUSIAS TIME GESTIONS — Main Application
+// IndexedDB + PWA + Full Offline
+// =============================================
+
+// --- STATE ---
+let db = null;
+let state = {
+  theme: 'light',
+  currentEventId: null,
+  currentDayIndex: 0,
+  currentActivityId: null,
+  timerInterval: null,
+  timerRunning: false,
+  timerPaused: false,
+  timerElapsed: 0,
+  timerDuration: 0,
+  alertOrange: 60,
+  alertRed: 30,
+  editingEventId: null,
+  editingActivityId: null,
+  editingPersonnelId: null,
+  editingActivityEventId: null,
+  editingActivityDay: 0,
+  rapportPersonnelId: null,
+  rapStars: 0,
+  waNumbers: {wa1:'',wa2:'',wa3:''},
+};
+
+// --- IndexedDB SETUP ---
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('AusiasTimeDB', 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('events'))
+        d.createObjectStore('events', {keyPath:'id'});
+      if (!d.objectStoreNames.contains('personnel'))
+        d.createObjectStore('personnel', {keyPath:'id'});
+      if (!d.objectStoreNames.contains('activities'))
+        d.createObjectStore('activities', {keyPath:'id'});
+      if (!d.objectStoreNames.contains('rapports'))
+        d.createObjectStore('rapports', {keyPath:'id'});
+      if (!d.objectStoreNames.contains('settings'))
+        d.createObjectStore('settings', {keyPath:'key'});
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbGet(store, key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbPut(store, obj) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).put(obj);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbDelete(store, key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).delete(key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbGetAll(store) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+// --- TOAST ---
+function showToast(msg, duration=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// --- MODAL ---
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// --- THEME ---
+function applyTheme(theme) {
+  document.body.setAttribute('data-theme', theme);
+  document.getElementById('btn-theme').textContent = theme === 'dark' ? '☀️' : '🌙';
+  const btn = document.getElementById('btn-toggle-theme-settings');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️ Mode jour' : '🌙 Activer';
+  state.theme = theme;
+  dbPut('settings', {key:'theme', value:theme});
+}
+
+// --- NAVIGATION ---
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + page);
+  if (pageEl) pageEl.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.dataset.page === page) n.classList.add('active');
+  });
+  // Refresh page content
+  if (page === 'dashboard') refreshDashboard();
+  if (page === 'events') renderEvents();
+  if (page === 'programme') { populateEventSelectors(); renderProgramme(); }
+  if (page === 'timer') { populateTimerSelector(); renderMasterView(); }
+  if (page === 'personnel') renderPersonnel();
+  if (page === 'reports') { populateEventSelectors(); loadWANumbers(); }
+  if (page === 'stats') renderStats();
+}
+
+// --- EVENTS ---
+async function renderEvents() {
+  const events = await dbGetAll('events');
+  const container = document.getElementById('events-list');
+  if (!events.length) {
+    container.innerHTML = '<div class="empty"><div class="empty-icon">📅</div><div class="empty-text">Aucun événement créé</div></div>';
+    return;
+  }
+  events.sort((a,b) => new Date(a.date) - new Date(b.date));
+  container.innerHTML = events.map(ev => {
+    const days = ev.days;
+    const isActive = state.currentEventId === ev.id;
+    return `<div class="list-item ${isActive?'':''}">
+      <div class="list-item-left">
+        <div>
+          <div class="list-item-title">${ev.name}</div>
+          <div class="list-item-sub">📅 ${ev.date} · 🕐 ${ev.time||'--:--'} · 📍 ${ev.place||'—'} · ${days} jour(s)</div>
+          ${ev.notes?`<div class="list-item-sub" style="margin-top:2px;font-style:italic">${ev.notes}</div>`:''}
+        </div>
+      </div>
+      <div class="list-actions">
+        <button class="btn ${isActive?'btn-lime':'btn-success'} btn-sm" onclick="setActiveEvent('${ev.id}')">${isActive?'✓ Actif':'Activer'}</button>
+        <button class="btn btn-outline btn-sm" onclick="editEvent('${ev.id}')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteEvent('${ev.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openNewEventModal() {
+  state.editingEventId = null;
+  document.getElementById('modal-event-title').textContent = 'Nouvel événement';
+  document.getElementById('ev-name').value = '';
+  document.getElementById('ev-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('ev-time').value = '08:00';
+  document.getElementById('ev-place').value = '';
+  document.getElementById('ev-days').value = '1';
+  document.getElementById('ev-days-custom').value = '4';
+  document.getElementById('ev-days-custom-group').style.display = 'none';
+  document.getElementById('ev-notes').value = '';
+  openModal('modal-event');
+}
+
+async function editEvent(id) {
+  const ev = await dbGet('events', id);
+  if (!ev) return;
+  state.editingEventId = id;
+  document.getElementById('modal-event-title').textContent = 'Modifier l\'événement';
+  document.getElementById('ev-name').value = ev.name;
+  document.getElementById('ev-date').value = ev.date;
+  document.getElementById('ev-time').value = ev.time||'08:00';
+  document.getElementById('ev-place').value = ev.place||'';
+  const daysEl = document.getElementById('ev-days');
+  const daysCustomGroup = document.getElementById('ev-days-custom-group');
+  if (['1','2','3','7'].includes(String(ev.days))) {
+    daysEl.value = String(ev.days);
+    daysCustomGroup.style.display = 'none';
+  } else {
+    daysEl.value = 'custom';
+    document.getElementById('ev-days-custom').value = ev.days;
+    daysCustomGroup.style.display = 'block';
+  }
+  document.getElementById('ev-notes').value = ev.notes||'';
+  openModal('modal-event');
+}
+
+async function saveEvent() {
+  const name = document.getElementById('ev-name').value.trim();
+  if (!name) { showToast('⚠️ Nom de l\'événement requis'); return; }
+  const date = document.getElementById('ev-date').value;
+  if (!date) { showToast('⚠️ Date requise'); return; }
+  const daysVal = document.getElementById('ev-days').value;
+  const days = daysVal === 'custom'
+    ? parseInt(document.getElementById('ev-days-custom').value) || 1
+    : parseInt(daysVal);
+  const ev = {
+    id: state.editingEventId || uid(),
+    name,
+    date,
+    time: document.getElementById('ev-time').value,
+    place: document.getElementById('ev-place').value.trim(),
+    days,
+    notes: document.getElementById('ev-notes').value.trim(),
+    createdAt: state.editingEventId ? undefined : Date.now(),
+  };
+  if (state.editingEventId) {
+    const existing = await dbGet('events', state.editingEventId);
+    ev.createdAt = existing?.createdAt || Date.now();
+  }
+  await dbPut('events', ev);
+  closeModal('modal-event');
+  showToast('✅ Événement enregistré');
+  renderEvents();
+  populateEventSelectors();
+  refreshDashboard();
+}
+
+async function deleteEvent(id) {
+  if (!confirm('Supprimer cet événement et toutes ses activités ?')) return;
+  await dbDelete('events', id);
+  // Delete associated activities
+  const activities = await dbGetAll('activities');
+  for (const a of activities.filter(a => a.eventId === id)) {
+    await dbDelete('activities', a.id);
+  }
+  if (state.currentEventId === id) state.currentEventId = null;
+  showToast('🗑️ Événement supprimé');
+  renderEvents();
+  refreshDashboard();
+}
+
+async function setActiveEvent(id) {
+  state.currentEventId = id;
+  state.currentDayIndex = 0;
+  await dbPut('settings', {key:'activeEvent', value:id});
+  showToast('✅ Événement activé');
+  renderEvents();
+  refreshDashboard();
+}
+
+// --- PROGRAMME ---
+async function populateEventSelectors() {
+  const events = await dbGetAll('events');
+  const selectors = ['sel-event-prog', 'sel-report-event'];
+  selectors.forEach(selId => {
+    const sel = document.getElementById(selId);
+    if (!sel) return;
+    const currentVal = sel.value;
+    sel.innerHTML = '<option value="">-- Sélectionner un événement --</option>';
+    events.forEach(ev => {
+      sel.innerHTML += `<option value="${ev.id}">${ev.name}</option>`;
+    });
+    if (currentVal) sel.value = currentVal;
+  });
+  // Also set active event if available
+  if (state.currentEventId) {
+    const selProg = document.getElementById('sel-event-prog');
+    if (selProg) selProg.value = state.currentEventId;
+  }
+}
+
+async function renderProgramme() {
+  const evId = document.getElementById('sel-event-prog')?.value;
+  const dayTabs = document.getElementById('day-tabs');
+  const content = document.getElementById('programme-content');
+  if (!evId) {
+    dayTabs.innerHTML = '';
+    content.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Sélectionnez un événement</div></div>';
+    return;
+  }
+  const ev = await dbGet('events', evId);
+  if (!ev) return;
+  // Render day tabs
+  dayTabs.innerHTML = '';
+  for (let d = 0; d < ev.days; d++) {
+    const tabDate = new Date(ev.date);
+    tabDate.setDate(tabDate.getDate() + d);
+    const label = `Jour ${d+1}${ev.days > 1 ? ' · ' + tabDate.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}) : ''}`;
+    const tab = document.createElement('div');
+    tab.className = 'day-tab' + (d === state.currentDayIndex ? ' active' : '');
+    tab.textContent = label;
+    tab.onclick = () => { state.currentDayIndex = d; renderProgramme(); };
+    dayTabs.appendChild(tab);
+  }
+  // Render activities for selected day
+  const activities = (await dbGetAll('activities'))
+    .filter(a => a.eventId === evId && a.day === state.currentDayIndex)
+    .sort((a,b) => (a.time||'').localeCompare(b.time||''));
+
+  let html = `<div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+    <button class="btn btn-primary btn-sm" onclick="openNewActivityModal('${evId}', ${state.currentDayIndex})">＋ Ajouter une rubrique</button>
+  </div>`;
+  if (!activities.length) {
+    html += '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Aucune rubrique pour ce jour.<br>Ajoutez une rubrique ci-dessus.</div></div>';
+  } else {
+    html += activities.map(act => {
+      const duration = act.duration ? `${act.duration} min` : '—';
+      const statusBadge = act.status === 'done' ? '<span class="badge badge-green">✅ Réalisé</span>' :
+                          act.status === 'cancelled' ? '<span class="badge badge-red">❌ Annulé</span>' :
+                          '<span class="badge badge-violet">🕐 Planifié</span>';
+      return `<div class="card" style="margin-bottom:10px;padding:12px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+              <span style="font-weight:700;font-size:0.88rem">${act.name}</span>
+              ${statusBadge}
+            </div>
+            <div style="font-size:0.72rem;color:var(--text-soft);line-height:1.7">
+              🕐 ${act.time||'--:--'} · ⏱️ ${duration}<br>
+              👤 ${act.responsible||'—'} · 🤝 ${act.assistant||'—'}
+              ${act.observations?`<br>📝 ${act.observations}`:''}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <button class="btn btn-success btn-sm" onclick="markActivity('${act.id}','done')">✅</button>
+            <button class="btn btn-danger btn-sm" onclick="markActivity('${act.id}','cancelled')">❌</button>
+            <button class="btn btn-outline btn-sm" onclick="editActivity('${act.id}')">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteActivity('${act.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  content.innerHTML = html;
+}
+
+function openNewActivityModal(evId, day) {
+  state.editingActivityId = null;
+  state.editingActivityEventId = evId;
+  state.editingActivityDay = day;
+  document.getElementById('modal-activity-title').textContent = 'Nouvelle rubrique';
+  document.getElementById('act-name-sel').value = '';
+  document.getElementById('act-name-custom').value = '';
+  document.getElementById('act-name-custom-group').style.display = 'none';
+  document.getElementById('act-resp').value = '';
+  document.getElementById('act-assist').value = '';
+  document.getElementById('act-time').value = '09:00';
+  document.getElementById('act-duration').value = '30';
+  document.getElementById('act-obs').value = '';
+  openModal('modal-activity');
+}
+
+async function editActivity(id) {
+  const act = await dbGet('activities', id);
+  if (!act) return;
+  state.editingActivityId = id;
+  state.editingActivityEventId = act.eventId;
+  state.editingActivityDay = act.day;
+  document.getElementById('modal-activity-title').textContent = 'Modifier la rubrique';
+  const sel = document.getElementById('act-name-sel');
+  const customGrp = document.getElementById('act-name-custom-group');
+  const customInput = document.getElementById('act-name-custom');
+  // Try to match pre-defined
+  const opts = Array.from(sel.options).map(o => o.value).filter(v => v && v !== 'custom');
+  if (opts.includes(act.name)) {
+    sel.value = act.name;
+    customGrp.style.display = 'none';
+  } else {
+    sel.value = 'custom';
+    customInput.value = act.name;
+    customGrp.style.display = 'block';
+  }
+  document.getElementById('act-resp').value = act.responsible||'';
+  document.getElementById('act-assist').value = act.assistant||'';
+  document.getElementById('act-time').value = act.time||'09:00';
+  document.getElementById('act-duration').value = act.duration||30;
+  document.getElementById('act-obs').value = act.observations||'';
+  openModal('modal-activity');
+}
+
+async function saveActivity() {
+  const nameSel = document.getElementById('act-name-sel').value;
+  const name = nameSel === 'custom'
+    ? document.getElementById('act-name-custom').value.trim()
+    : nameSel;
+  if (!name) { showToast('⚠️ Nom de l\'activité requis'); return; }
+  const act = {
+    id: state.editingActivityId || uid(),
+    eventId: state.editingActivityEventId,
+    day: state.editingActivityDay,
+    name,
+    responsible: document.getElementById('act-resp').value.trim(),
+    assistant: document.getElementById('act-assist').value.trim(),
+    time: document.getElementById('act-time').value,
+    duration: parseInt(document.getElementById('act-duration').value) || 30,
+    observations: document.getElementById('act-obs').value.trim(),
+    status: 'planned',
+    timeUsed: 0,
+  };
+  if (state.editingActivityId) {
+    const existing = await dbGet('activities', state.editingActivityId);
+    act.status = existing?.status || 'planned';
+    act.timeUsed = existing?.timeUsed || 0;
+  }
+  await dbPut('activities', act);
+  closeModal('modal-activity');
+  showToast('✅ Rubrique enregistrée');
+  renderProgramme();
+  populateTimerSelector();
+  refreshDashboard();
+}
+
+async function markActivity(id, status) {
+  const act = await dbGet('activities', id);
+  if (!act) return;
+  act.status = status;
+  await dbPut('activities', act);
+  showToast(status === 'done' ? '✅ Marqué comme réalisé' : '❌ Marqué comme annulé');
+  renderProgramme();
+  refreshDashboard();
+}
+
+async function deleteActivity(id) {
+  if (!confirm('Supprimer cette rubrique ?')) return;
+  await dbDelete('activities', id);
+  showToast('🗑️ Rubrique supprimée');
+  renderProgramme();
+}
+
+// --- TIMER ---
+async function populateTimerSelector() {
+  const sel = document.getElementById('timer-activity-select');
+  if (!sel) return;
+  const evId = state.currentEventId;
+  if (!evId) {
+    sel.innerHTML = '<option value="">-- Aucun événement actif --</option>';
+    return;
+  }
+  const activities = (await dbGetAll('activities'))
+    .filter(a => a.eventId === evId)
+    .sort((a,b) => (a.day - b.day) || (a.time||'').localeCompare(b.time||''));
+  sel.innerHTML = '<option value="">-- Choisir une activité --</option>';
+  activities.forEach(act => {
+    const ev = `Jour ${act.day+1} · ${act.time||'--:--'} · ${act.name}`;
+    sel.innerHTML += `<option value="${act.id}">${ev}</option>`;
+  });
+}
+
+function selectTimerActivity() {
+  const id = document.getElementById('timer-activity-select').value;
+  state.currentActivityId = id || null;
+  if (!id) {
+    document.getElementById('timer-activity-info').textContent = '';
+    resetTimer();
+    return;
+  }
+  dbGet('activities', id).then(act => {
+    if (!act) return;
+    document.getElementById('timer-activity-info').innerHTML =
+      `👤 ${act.responsible||'—'} · 🤝 ${act.assistant||'—'} · ⏱️ ${act.duration} min prévues`;
+    state.timerDuration = (act.duration || 30) * 60;
+    resetTimer();
+  });
+}
+
+function formatTime(seconds) {
+  const h = Math.floor(Math.abs(seconds) / 3600);
+  const m = Math.floor((Math.abs(seconds) % 3600) / 60);
+  const s = Math.abs(seconds) % 60;
+  const sign = seconds < 0 ? '-' : '';
+  if (h > 0) return `${sign}${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  return `${sign}${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('main-timer');
+  const bar = document.getElementById('timer-bar-fill');
+  const labelElapsed = document.getElementById('timer-label-elapsed');
+  const labelRemaining = document.getElementById('timer-label-remaining');
+  const elapsed = state.timerElapsed;
+  const duration = state.timerDuration;
+  const remaining = duration - elapsed;
+
+  el.textContent = formatTime(elapsed);
+  labelElapsed.textContent = `Écoulé: ${elapsed}s`;
+
+  // Update color & bar
+  el.className = 'timer-display';
+  if (duration > 0) {
+    const pct = Math.min(1, elapsed / duration);
+    bar.style.width = (pct * 100) + '%';
+    labelRemaining.textContent = `Restant: ${remaining >= 0 ? formatTime(remaining) : '⚠️ +' + formatTime(Math.abs(remaining))}`;
+    if (remaining <= 0) {
+      el.classList.add('timer-red');
+      bar.style.background = 'var(--danger)';
+    } else if (remaining <= state.alertOrange) {
+      el.classList.add('timer-orange');
+      bar.style.background = 'var(--warning)';
+    } else {
+      el.classList.add('timer-green');
+      bar.style.background = 'var(--success)';
+    }
+    // Current card update
+    document.getElementById('current-time-badge').textContent = remaining >= 0 ? `Restant: ${formatTime(remaining)}` : `Dépassé: +${formatTime(Math.abs(remaining))}`;
+  } else {
+    el.classList.add('timer-green');
+    bar.style.width = '100%';
+    bar.style.background = 'var(--success)';
+    labelRemaining.textContent = 'Durée non définie';
+  }
+}
+
+function startTimer() {
+  if (state.timerRunning && !state.timerPaused) return;
+  if (state.timerPaused) { resumeTimer(); return; }
+  state.timerRunning = true;
+  state.timerPaused = false;
+  document.getElementById('btn-timer-start').disabled = true;
+  document.getElementById('btn-timer-pause').disabled = false;
+  document.getElementById('btn-timer-stop').disabled = false;
+  document.getElementById('btn-timer-resume').disabled = true;
+  state.timerInterval = setInterval(() => {
+    state.timerElapsed++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function pauseTimer() {
+  if (!state.timerRunning) return;
+  state.timerPaused = true;
+  clearInterval(state.timerInterval);
+  document.getElementById('btn-timer-pause').disabled = true;
+  document.getElementById('btn-timer-resume').disabled = false;
+}
+
+function resumeTimer() {
+  if (!state.timerPaused) return;
+  state.timerPaused = false;
+  document.getElementById('btn-timer-pause').disabled = false;
+  document.getElementById('btn-timer-resume').disabled = true;
+  state.timerInterval = setInterval(() => {
+    state.timerElapsed++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+async function stopTimer() {
+  clearInterval(state.timerInterval);
+  state.timerRunning = false;
+  state.timerPaused = false;
+  document.getElementById('btn-timer-start').disabled = false;
+  document.getElementById('btn-timer-pause').disabled = true;
+  document.getElementById('btn-timer-stop').disabled = true;
+  document.getElementById('btn-timer-resume').disabled = true;
+  // Save time used to activity
+  if (state.currentActivityId) {
+    const act = await dbGet('activities', state.currentActivityId);
+    if (act) {
+      act.timeUsed = state.timerElapsed;
+      act.status = 'done';
+      await dbPut('activities', act);
+    }
+  }
+  showToast('⏹️ Chronomètre arrêté');
+}
+
+function resetTimer() {
+  clearInterval(state.timerInterval);
+  state.timerRunning = false;
+  state.timerPaused = false;
+  state.timerElapsed = 0;
+  document.getElementById('btn-timer-start').disabled = false;
+  document.getElementById('btn-timer-pause').disabled = true;
+  document.getElementById('btn-timer-stop').disabled = true;
+  document.getElementById('btn-timer-resume').disabled = true;
+  updateTimerDisplay();
+}
+
+async function renderMasterView() {
+  const container = document.getElementById('master-view-content');
+  if (!state.currentEventId) {
+    container.innerHTML = '<div class="empty"><div class="empty-icon">🎙️</div><div class="empty-text">Aucun événement actif</div></div>';
+    return;
+  }
+  const activities = (await dbGetAll('activities'))
+    .filter(a => a.eventId === state.currentEventId)
+    .sort((a,b) => (a.day - b.day) || (a.time||'').localeCompare(b.time||''));
+  if (!activities.length) {
+    container.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Aucune activité programmée</div></div>';
+    return;
+  }
+  let html = '<div class="timeline">';
+  activities.forEach(act => {
+    const isNow = act.id === state.currentActivityId;
+    const isDone = act.status === 'done';
+    const isCancelled = act.status === 'cancelled';
+    const cls = isDone ? 'done' : isNow ? 'active-now' : '';
+    const badge = isCancelled ? ' <span class="badge badge-red">Annulé</span>' :
+                  isDone ? ' <span class="badge badge-green">Fait</span>' : '';
+    html += `<div class="timeline-item ${cls}">
+      <div class="timeline-time">Jour ${act.day+1} · ${act.time||'--:--'}</div>
+      <div class="timeline-name">${act.name}${badge}</div>
+      <div class="timeline-resp">👤 ${act.responsible||'—'} · ⏱️ ${act.duration} min</div>
+    </div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// --- DASHBOARD ---
+async function refreshDashboard() {
+  const events = await dbGetAll('events');
+  const activities = await dbGetAll('activities');
+  const personnel = await dbGetAll('personnel');
+  const done = activities.filter(a => a.status === 'done');
+
+  document.getElementById('dash-events').textContent = events.length;
+  document.getElementById('dash-activities').textContent = activities.length;
+  document.getElementById('dash-personnel').textContent = personnel.length;
+  document.getElementById('dash-done').textContent = done.length;
+
+  // Active event info
+  const todayCard = document.getElementById('today-event-info');
+  if (state.currentEventId) {
+    const ev = await dbGet('events', state.currentEventId);
+    if (ev) {
+      const evActivities = activities.filter(a => a.eventId === ev.id);
+      todayCard.innerHTML = `
+        <div style="font-weight:700;font-size:0.95rem;margin-bottom:6px">🏛️ ${ev.name}</div>
+        <div style="font-size:0.78rem;color:var(--text-soft);line-height:1.8">
+          📅 ${ev.date} · 🕐 ${ev.time||'--:--'}<br>
+          📍 ${ev.place||'—'} · ${ev.days} jour(s)<br>
+          📋 ${evActivities.length} rubrique(s) · ✅ ${evActivities.filter(a=>a.status==='done').length} réalisées
+        </div>`;
+    }
+  } else {
+    todayCard.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">Aucun événement actif</div></div>';
+  }
+
+  // Timeline
+  const timelineContainer = document.getElementById('timeline-container');
+  const eventActivities = state.currentEventId
+    ? activities.filter(a => a.eventId === state.currentEventId && a.day === state.currentDayIndex)
+        .sort((a,b) => (a.time||'').localeCompare(b.time||''))
+    : [];
+  if (!eventActivities.length) {
+    timelineContainer.innerHTML = '<div class="empty"><div class="empty-icon">📆</div><div class="empty-text">Aucun programme pour aujourd\'hui</div></div>';
+  } else {
+    let html = '<div class="timeline">';
+    eventActivities.forEach((act, i) => {
+      const isDone = act.status === 'done';
+      const isCancelled = act.status === 'cancelled';
+      const isNow = act.id === state.currentActivityId;
+      html += `<div class="timeline-item ${isDone?'done':isNow?'active-now':''}">
+        <div class="timeline-time">${act.time||'--:--'} · ${act.duration} min</div>
+        <div class="timeline-name">${act.name}${isCancelled?' <span class="badge badge-red">Annulé</span>':isDone?' <span class="badge badge-green">✅</span>':''}</div>
+        <div class="timeline-resp">👤 ${act.responsible||'—'} · 🤝 ${act.assistant||'—'}</div>
+      </div>`;
+    });
+    html += '</div>';
+    timelineContainer.innerHTML = html;
+  }
+
+  // Current activity card
+  if (state.currentActivityId && state.timerRunning) {
+    const act = await dbGet('activities', state.currentActivityId);
+    if (act) {
+      document.getElementById('current-name').textContent = act.name;
+      document.getElementById('current-resp').textContent = `👤 ${act.responsible||'—'} · 🤝 ${act.assistant||'—'}`;
+      // Find next activity
+      const sortedActs = activities.filter(a => a.eventId === state.currentEventId && a.day === state.currentDayIndex)
+        .sort((a,b) => (a.time||'').localeCompare(b.time||''));
+      const idx = sortedActs.findIndex(a => a.id === state.currentActivityId);
+      const next = sortedActs[idx + 1];
+      document.getElementById('current-next-badge').textContent = next ? `Suivant: ${next.name}` : 'Suivant: —';
+    }
+  } else {
+    document.getElementById('current-name').textContent = 'Aucune activité démarrée';
+    document.getElementById('current-resp').textContent = 'Sélectionnez un événement pour commencer';
+  }
+}
+
+// --- PERSONNEL ---
+async function renderPersonnel() {
+  const personnel = await dbGetAll('personnel');
+  const filter = document.getElementById('sel-role-filter')?.value || '';
+  const filtered = filter ? personnel.filter(p => p.role === filter) : personnel;
+  const container = document.getElementById('personnel-list');
+  if (!filtered.length) {
+    container.innerHTML = '<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Aucun membre enregistré</div></div>';
+    return;
+  }
+  container.innerHTML = filtered.map(per => {
+    return `<div class="list-item">
+      <div class="list-item-left">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="list-item-title">👤 ${per.name}</span>
+            <span class="role-badge">${per.role}</span>
+          </div>
+          <div class="list-item-sub">${per.phone||'—'}</div>
+          ${per.notes?`<div class="list-item-sub" style="font-style:italic">${per.notes}</div>`:''}
+        </div>
+      </div>
+      <div class="list-actions">
+        <button class="btn btn-lime btn-sm" onclick="openRapport('${per.id}')">📝 Rapport</button>
+        <button class="btn btn-outline btn-sm" onclick="editPersonnel('${per.id}')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deletePersonnel('${per.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openNewPersonnelModal() {
+  state.editingPersonnelId = null;
+  document.getElementById('modal-personnel-title').textContent = 'Nouveau membre';
+  document.getElementById('per-name').value = '';
+  document.getElementById('per-phone').value = '';
+  document.getElementById('per-role').value = 'Maître de séance';
+  document.getElementById('per-notes').value = '';
+  openModal('modal-personnel');
+}
+
+async function editPersonnel(id) {
+  const per = await dbGet('personnel', id);
+  if (!per) return;
+  state.editingPersonnelId = id;
+  document.getElementById('modal-personnel-title').textContent = 'Modifier le membre';
+  document.getElementById('per-name').value = per.name;
+  document.getElementById('per-phone').value = per.phone||'';
+  document.getElementById('per-role').value = per.role;
+  document.getElementById('per-notes').value = per.notes||'';
+  openModal('modal-personnel');
+}
+
+async function savePersonnel() {
+  const name = document.getElementById('per-name').value.trim();
+  if (!name) { showToast('⚠️ Nom requis'); return; }
+  const per = {
+    id: state.editingPersonnelId || uid(),
+    name,
+    phone: document.getElementById('per-phone').value.trim(),
+    role: document.getElementById('per-role').value,
+    notes: document.getElementById('per-notes').value.trim(),
+    createdAt: state.editingPersonnelId ? (await dbGet('personnel', state.editingPersonnelId))?.createdAt : Date.now(),
+  };
+  await dbPut('personnel', per);
+  closeModal('modal-personnel');
+  showToast('✅ Membre enregistré');
+  renderPersonnel();
+}
+
+async function deletePersonnel(id) {
+  if (!confirm('Supprimer ce membre ?')) return;
+  await dbDelete('personnel', id);
+  showToast('🗑️ Membre supprimé');
+  renderPersonnel();
+}
+
+// --- RAPPORT INDIVIDUEL ---
+async function openRapport(personnelId) {
+  state.rapportPersonnelId = personnelId;
+  state.rapStars = 0;
+  const per = await dbGet('personnel', personnelId);
+  document.getElementById('rapport-person-name').textContent = `${per?.name||'?'} · ${per?.role||''}`;
+  // Load existing rapport if any
+  const raps = await dbGetAll('rapports');
+  const existing = raps.find(r => r.personnelId === personnelId);
+  if (existing) {
+    document.getElementById('rap-executed').value = existing.executed || 'oui';
+    document.getElementById('rap-time').value = existing.timeRespect || 'respecte';
+    document.getElementById('rap-overtime').value = existing.overtime || 0;
+    document.getElementById('rap-obs').value = existing.observations || '';
+    document.getElementById('rap-corrections').value = existing.corrections || '';
+    state.rapStars = existing.stars || 0;
+  } else {
+    document.getElementById('rap-executed').value = 'oui';
+    document.getElementById('rap-time').value = 'respecte';
+    document.getElementById('rap-overtime').value = 0;
+    document.getElementById('rap-obs').value = '';
+    document.getElementById('rap-corrections').value = '';
+  }
+  updateStars(state.rapStars);
+  openModal('modal-rapport');
+}
+
+function updateStars(val) {
+  state.rapStars = val;
+  document.querySelectorAll('#rap-stars .star').forEach(s => {
+    s.classList.toggle('active', parseInt(s.dataset.val) <= val);
+  });
+}
+
+async function saveRapport() {
+  const rap = {
+    id: uid(),
+    personnelId: state.rapportPersonnelId,
+    executed: document.getElementById('rap-executed').value,
+    timeRespect: document.getElementById('rap-time').value,
+    overtime: parseInt(document.getElementById('rap-overtime').value)||0,
+    observations: document.getElementById('rap-obs').value.trim(),
+    corrections: document.getElementById('rap-corrections').value.trim(),
+    stars: state.rapStars,
+    createdAt: Date.now(),
+  };
+  await dbPut('rapports', rap);
+  closeModal('modal-rapport');
+  showToast('✅ Rapport enregistré');
+}
+
+// --- REPORTS ---
+async function loadWANumbers() {
+  const s = await dbGet('settings', 'waNumbers');
+  if (s && s.value) {
+    document.getElementById('wa1').value = s.value.wa1||'';
+    document.getElementById('wa2').value = s.value.wa2||'';
+    document.getElementById('wa3').value = s.value.wa3||'';
+  }
+}
+
+async function saveWANumbers() {
+  const numbers = {
+    wa1: document.getElementById('wa1').value.trim(),
+    wa2: document.getElementById('wa2').value.trim(),
+    wa3: document.getElementById('wa3').value.trim(),
+  };
+  await dbPut('settings', {key:'waNumbers', value:numbers});
+  state.waNumbers = numbers;
+  showToast('✅ Numéros WhatsApp enregistrés');
+}
+
+async function generateReport(evId) {
+  if (!evId) { showToast('⚠️ Sélectionnez un événement'); return; }
+  const ev = await dbGet('events', evId);
+  const activities = (await dbGetAll('activities')).filter(a => a.eventId === evId);
+  const personnel = await dbGetAll('personnel');
+  const rapports = await dbGetAll('rapports');
+
+  const done = activities.filter(a => a.status === 'done');
+  const cancelled = activities.filter(a => a.status === 'cancelled');
+  const planned = activities.filter(a => a.status === 'planned');
+  const overTime = activities.filter(a => a.timeUsed > 0 && a.timeUsed > (a.duration*60));
+
+  const totalTimeUsed = activities.reduce((s,a) => s + (a.timeUsed||0), 0);
+  const totalTimeMin = Math.round(totalTimeUsed / 60);
+
+  const now = new Date().toLocaleString('fr-FR');
+  let report = `╔═══════════════════════════════════════════╗
+║  APÔTRE AUSIAS TIME GESTIONS             ║
+║  RAPPORT DE FIN DE SÉANCE               ║
+╚═══════════════════════════════════════════╝
+
+📅 ÉVÉNEMENT: ${ev.name}
+📆 Date: ${ev.date} · Lieu: ${ev.place||'—'}
+⏰ Généré le: ${now}
+
+═══════════════════════════════════════════
+📊 RÉSUMÉ DES ACTIVITÉS
+═══════════════════════════════════════════
+Total rubriques: ${activities.length}
+✅ Réalisées: ${done.length}
+❌ Annulées: ${cancelled.length}
+🕐 Non réalisées: ${planned.length}
+⚡ Dépassements de temps: ${overTime.length}
+⏱️ Temps total utilisé: ${totalTimeMin} min
+
+═══════════════════════════════════════════
+📋 DÉTAIL DES ACTIVITÉS
+═══════════════════════════════════════════
+`;
+  for (let d = 0; d < ev.days; d++) {
+    const dayActs = activities.filter(a => a.day === d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    if (!dayActs.length) continue;
+    report += `\nJOUR ${d+1}:\n`;
+    dayActs.forEach(act => {
+      const status = act.status === 'done' ? '✅' : act.status === 'cancelled' ? '❌' : '🕐';
+      const overtime = act.timeUsed > (act.duration*60) ? ` ⚠️ +${Math.round((act.timeUsed-act.duration*60)/60)}min` : '';
+      report += `  ${status} ${act.time||'--:--'} · ${act.name} (${act.duration}min)${overtime}\n`;
+      if (act.responsible) report += `      👤 ${act.responsible}`;
+      if (act.assistant) report += ` · 🤝 ${act.assistant}`;
+      if (act.responsible || act.assistant) report += '\n';
+    });
+  }
+
+  if (rapports.length) {
+    report += `\n═══════════════════════════════════════════\n👥 RAPPORTS INDIVIDUELS\n═══════════════════════════════════════════\n`;
+    rapports.forEach(r => {
+      const per = personnel.find(p => p.id === r.personnelId);
+      if (!per) return;
+      const execLabel = r.executed === 'oui' ? '✅ Exécuté' : r.executed === 'non' ? '❌ Non exécuté' : '⚠️ Partiel';
+      const timeLabel = r.timeRespect === 'respecte' ? '✅ Temps respecté' : r.timeRespect === 'depasse' ? `🔴 Dépassé (${r.overtime}min)` : '⚡ En avance';
+      const stars = '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars);
+      report += `\n${per.name} (${per.role})\n  ${execLabel} · ${timeLabel}\n  Évaluation: ${stars}\n`;
+      if (r.observations) report += `  📝 ${r.observations}\n`;
+      if (r.corrections) report += `  🔧 ${r.corrections}\n`;
+    });
+  }
+
+  report += `\n═══════════════════════════════════════════\nAUTRES OBSERVATIONS\n═══════════════════════════════════════════\n[Ajoutez vos observations ici]\n\n✝️ À la gloire de Dieu`;
+
+  return report;
+}
+
+async function showReport() {
+  const evId = document.getElementById('sel-report-event').value;
+  const report = await generateReport(evId);
+  if (!report) return;
+  document.getElementById('report-output').innerHTML = `<div class="report-box">${report}</div>`;
+  document.getElementById('report-actions').style.display = 'flex';
+}
+
+function printReport() {
+  const content = document.querySelector('.report-box')?.textContent;
+  if (!content) return;
+  const w = window.open('', '_blank');
+  w.document.write(`<html><head><title>Rapport Ausias Time</title>
+    <style>body{font-family:monospace;white-space:pre;padding:20px;font-size:12px;line-height:1.6}</style>
+    </head><body>${content}</body></html>`);
+  w.document.close();
+  w.print();
+}
+
+function copyReport() {
+  const content = document.querySelector('.report-box')?.textContent;
+  if (!content) return;
+  navigator.clipboard.writeText(content).then(() => showToast('📋 Rapport copié'));
+}
+
+async function sendWhatsApp() {
+  const evId = state.currentEventId || document.getElementById('sel-report-event')?.value;
+  const report = await generateReport(evId);
+  if (!report) { showToast('⚠️ Sélectionnez d\'abord un événement'); return; }
+  const wa = await dbGet('settings', 'waNumbers');
+  const numbers = wa?.value || {};
+  const numList = [numbers.wa1, numbers.wa2, numbers.wa3].filter(n => n && n.trim());
+  if (!numList.length) { showToast('⚠️ Aucun numéro WhatsApp enregistré'); return; }
+  const msg = encodeURIComponent(report);
+  // Open WhatsApp for each number
+  numList.forEach((num, i) => {
+    const clean = num.replace(/\s+/g,'').replace(/^\+/,'');
+    setTimeout(() => {
+      window.open(`https://wa.me/${clean}?text=${msg}`, '_blank');
+    }, i * 1500);
+  });
+  showToast(`📱 Ouverture WhatsApp (${numList.length} destinataire(s))...`);
+}
+
+// --- STATS ---
+async function renderStats() {
+  const events = await dbGetAll('events');
+  const activities = await dbGetAll('activities');
+  const personnel = await dbGetAll('personnel');
+
+  const totalDays = events.reduce((s, e) => s + (e.days||1), 0);
+  const done = activities.filter(a => a.status === 'done');
+  const cancelled = activities.filter(a => a.status === 'cancelled');
+  const overTime = activities.filter(a => a.timeUsed > 0 && a.timeUsed > (a.duration*60));
+  const totalTime = activities.reduce((s,a) => s + (a.timeUsed||0), 0);
+  const totalExceeded = activities.filter(a => a.timeUsed > a.duration*60)
+    .reduce((s,a) => s + (a.timeUsed - a.duration*60), 0);
+
+  document.getElementById('s-events').textContent = events.length;
+  document.getElementById('s-days').textContent = totalDays;
+  document.getElementById('s-done').textContent = done.length;
+  document.getElementById('s-cancelled').textContent = cancelled.length;
+  document.getElementById('s-overtime').textContent = overTime.length;
+  document.getElementById('s-personnel').textContent = personnel.length;
+
+  const h = Math.floor(totalTime / 3600);
+  const m = Math.floor((totalTime % 3600) / 60);
+  document.getElementById('stats-time-used').textContent = `${h}h ${m}min`;
+  if (totalExceeded > 0) {
+    const eh = Math.floor(totalExceeded / 3600);
+    const em = Math.floor((totalExceeded % 3600) / 60);
+    document.getElementById('stats-time-exceeded').textContent = `⚠️ Temps dépassé total: ${eh}h ${em}min`;
+  }
+
+  // Per event breakdown
+  const byEvent = document.getElementById('stats-by-event');
+  if (!events.length) {
+    byEvent.innerHTML = '<div class="empty" style="padding:10px"><div class="empty-text">Aucun événement</div></div>';
+    return;
+  }
+  byEvent.innerHTML = events.map(ev => {
+    const evActs = activities.filter(a => a.eventId === ev.id);
+    const evDone = evActs.filter(a => a.status === 'done').length;
+    const pct = evActs.length ? Math.round(evDone / evActs.length * 100) : 0;
+    return `<div style="margin-bottom:10px">
+      <div style="font-size:0.8rem;font-weight:600;margin-bottom:4px">${ev.name}</div>
+      <div style="font-size:0.72rem;color:var(--text-soft);margin-bottom:4px">${evDone}/${evActs.length} réalisées · ${pct}%</div>
+      <div class="progress"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// --- DATA EXPORT / IMPORT ---
+async function exportData() {
+  const data = {
+    events: await dbGetAll('events'),
+    activities: await dbGetAll('activities'),
+    personnel: await dbGetAll('personnel'),
+    rapports: await dbGetAll('rapports'),
+    exportedAt: new Date().toISOString(),
+    version: '1.0',
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ausias-time-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 Données exportées');
+}
+
+async function importData(file) {
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (data.events) for (const e of data.events) await dbPut('events', e);
+    if (data.activities) for (const a of data.activities) await dbPut('activities', a);
+    if (data.personnel) for (const p of data.personnel) await dbPut('personnel', p);
+    if (data.rapports) for (const r of data.rapports) await dbPut('rapports', r);
+    showToast('📥 Données importées avec succès');
+    refreshDashboard();
+  } catch(e) {
+    showToast('❌ Erreur d\'importation');
+  }
+}
+
+async function clearAllData() {
+  if (!confirm('⚠️ ATTENTION: Supprimer TOUTES les données ? Cette action est irréversible.')) return;
+  if (!confirm('Êtes-vous vraiment sûr ? Toutes vos données seront perdues.')) return;
+  const stores = ['events','activities','personnel','rapports'];
+  for (const store of stores) {
+    const all = await dbGetAll(store);
+    for (const item of all) await dbDelete(store, item.id);
+  }
+  state.currentEventId = null;
+  showToast('🗑️ Toutes les données supprimées');
+  refreshDashboard();
+}
+
+// --- PWA ---
+let deferredPrompt = null;
+
+function setupPWA() {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const banner = document.getElementById('install-banner');
+    banner.classList.add('show');
+  });
+
+  document.getElementById('btn-install').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('show');
+    if (outcome === 'accepted') showToast('✅ Application installée !');
+  });
+
+  document.getElementById('btn-close-install').addEventListener('click', () => {
+    document.getElementById('install-banner').classList.remove('show');
+  });
+
+  // Register service worker via inline blob for offline support
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+const CACHE = 'ausias-v1';
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(clients.claim());
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match('./')))
+  );
+});`;
+    const blob = new Blob([swCode], {type:'application/javascript'});
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(() => {});
+  }
+
+  // Online/offline
+  const bar = document.getElementById('offline-bar');
+  function updateOnlineStatus() {
+    bar.style.display = navigator.onLine ? 'none' : 'block';
+  }
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  updateOnlineStatus();
+}
+
+// --- PWA MANIFEST ---
+function injectManifest() {
+  const manifest = {
+    name: "APÔTRE AUSIAS TIME GESTIONS",
+    short_name: "Ausias Time",
+    description: "Gestion du temps pour programmes d'église",
+    start_url: "./",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#7c3aed",
+    theme_color: "#7c3aed",
+    icons: [
+      {src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%237c3aed'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle' fill='white'%3E✝%3C/text%3E%3C/svg%3E", sizes:"192x192", type:"image/svg+xml"},
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = url;
+  document.head.appendChild(link);
+}
+
+// --- EVENT LISTENERS ---
+function setupListeners() {
+  // Nav
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => navigate(item.dataset.page));
+  });
+
+  // Theme
+  document.getElementById('btn-theme').addEventListener('click', () => {
+    applyTheme(state.theme === 'light' ? 'dark' : 'light');
+  });
+  document.getElementById('btn-toggle-theme-settings')?.addEventListener('click', () => {
+    applyTheme(state.theme === 'light' ? 'dark' : 'light');
+  });
+
+  // Events
+  document.getElementById('btn-new-event').addEventListener('click', openNewEventModal);
+  document.getElementById('btn-save-event').addEventListener('click', saveEvent);
+  document.getElementById('ev-days').addEventListener('change', function() {
+    document.getElementById('ev-days-custom-group').style.display = this.value === 'custom' ? 'block' : 'none';
+  });
+
+  // Activity
+  document.getElementById('btn-save-activity').addEventListener('click', saveActivity);
+  document.getElementById('act-name-sel').addEventListener('change', function() {
+    document.getElementById('act-name-custom-group').style.display = this.value === 'custom' ? 'block' : 'none';
+  });
+
+  // Programme selector
+  document.getElementById('sel-event-prog').addEventListener('change', () => {
+    state.currentDayIndex = 0;
+    renderProgramme();
+  });
+
+  // Personnel
+  document.getElementById('btn-new-personnel').addEventListener('click', openNewPersonnelModal);
+  document.getElementById('btn-save-personnel').addEventListener('click', savePersonnel);
+  document.getElementById('sel-role-filter').addEventListener('change', renderPersonnel);
+
+  // Timer
+  document.getElementById('btn-timer-start').addEventListener('click', startTimer);
+  document.getElementById('btn-timer-pause').addEventListener('click', pauseTimer);
+  document.getElementById('btn-timer-resume').addEventListener('click', resumeTimer);
+  document.getElementById('btn-timer-stop').addEventListener('click', stopTimer);
+  document.getElementById('btn-timer-reset').addEventListener('click', resetTimer);
+  document.getElementById('timer-activity-select').addEventListener('change', selectTimerActivity);
+
+  // Reports
+  document.getElementById('btn-gen-report').addEventListener('click', showReport);
+  document.getElementById('btn-print-report').addEventListener('click', printReport);
+  document.getElementById('btn-copy-report').addEventListener('click', copyReport);
+  document.getElementById('btn-save-wa').addEventListener('click', saveWANumbers);
+  document.getElementById('btn-send-wa').addEventListener('click', sendWhatsApp);
+
+  // Rapport individuel
+  document.getElementById('btn-save-rapport').addEventListener('click', saveRapport);
+  document.querySelectorAll('#rap-stars .star').forEach(s => {
+    s.addEventListener('click', () => updateStars(parseInt(s.dataset.val)));
+  });
+
+  // Settings
+  document.getElementById('btn-save-settings').addEventListener('click', async () => {
+    state.alertOrange = parseInt(document.getElementById('alert-orange').value) || 60;
+    state.alertRed = parseInt(document.getElementById('alert-red').value) || 30;
+    await dbPut('settings', {key:'alerts', value:{orange:state.alertOrange, red:state.alertRed}});
+    showToast('✅ Paramètres sauvegardés');
+  });
+  document.getElementById('btn-export-data').addEventListener('click', exportData);
+  document.getElementById('btn-import-data').addEventListener('click', () => document.getElementById('import-file').click());
+  document.getElementById('import-file').addEventListener('change', e => {
+    if (e.target.files[0]) importData(e.target.files[0]);
+  });
+  document.getElementById('btn-clear-data').addEventListener('click', clearAllData);
+
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+  });
+}
+
+// --- INIT ---
+async function init() {
+  try {
+    await initDB();
+    injectManifest();
+    setupPWA();
+    setupListeners();
+
+    // Load saved settings
+    const themeSetting = await dbGet('settings', 'theme');
+    if (themeSetting) applyTheme(themeSetting.value);
+
+    const activeEvent = await dbGet('settings', 'activeEvent');
+    if (activeEvent) state.currentEventId = activeEvent.value;
+
+    const alertSettings = await dbGet('settings', 'alerts');
+    if (alertSettings?.value) {
+      state.alertOrange = alertSettings.value.orange || 60;
+      state.alertRed = alertSettings.value.red || 30;
+      document.getElementById('alert-orange').value = state.alertOrange;
+      document.getElementById('alert-red').value = state.alertRed;
+    }
+
+    await refreshDashboard();
+    await populateEventSelectors();
+    updateTimerDisplay();
+
+    // Show today's date in header sub
+    const today = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    document.getElementById('header-sub').textContent = today.charAt(0).toUpperCase() + today.slice(1);
+
+  } catch(err) {
+    console.error('Init error:', err);
+    document.getElementById('page-dashboard').innerHTML =
+      '<div class="card"><p>⚠️ Erreur d\'initialisation. Veuillez recharger la page.</p><p style="font-size:0.75rem;margin-top:6px">' + err.message + '</p></div>';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
